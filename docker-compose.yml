@@ -1,0 +1,42 @@
+# `docker compose up --build` runs JongMe in demo mode: no Facebook app needed.
+# For the real Messenger integration, copy .env.example to .env and set DEMO_MODE=false.
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongodb-data:/data/db
+
+  backend:
+    build: ./backend
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      PORT: 8083
+      TZ: Asia/Bangkok
+      MONGO_HOST: mongo
+      MONGO_PORT: 27017
+      ISSUER: jongme
+      JWT_SECRET: ${JWT_SECRET:-change-me-for-anything-real}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      WEB_URL: ${WEB_URL:-http://localhost:8080}
+      APP_ID: ${FB_APP_ID:-}
+      APP_SECRET: ${FB_APP_SECRET:-}
+      VALIDATION_TOKEN: ${FB_VERIFY_TOKEN:-}
+    volumes:
+      - uploads:/uploads
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VUE_APP_DEMO_MODE: ${DEMO_MODE:-true}
+        VUE_APP_FB_APP_ID: ${FB_APP_ID:-}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongodb-data:
+  uploads:

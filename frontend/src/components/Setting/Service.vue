@@ -163,6 +163,8 @@
 import moment from "moment";
 import api from "@/api";
 import firebase from "firebase";
+import axios from "axios";
+import { config } from "@/config";
 
 export default {
   props: ["service"],
@@ -207,6 +209,17 @@ export default {
     },
     onUpload() {
       this.picture = null;
+      if (!firebase.apps.length) {
+        // No Firebase configured (e.g. demo mode): store the image on the backend.
+        const form = new FormData();
+        form.append("image", this.imageData);
+        axios.post(`${config.apiUrl}/service/upload`, form).then(res => {
+          this.uploadValue = 100;
+          this.picture = res.data.url;
+          this.service.image_url = res.data.url;
+        });
+        return;
+      }
       const storageRef = firebase
         .storage()
         .ref(`${this.imageData.name}`)

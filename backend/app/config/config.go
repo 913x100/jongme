@@ -28,4 +28,14 @@ var (
 	TokenSecret              = []byte(os.Getenv("JWT_SECRET"))
 	Environment              = os.Getenv("APP_ENV")
 	ValidationToken          = os.Getenv("VALIDATION_TOKEN")
+	// DemoMode replaces the Facebook Graph API with an in-memory fake; see package demo.
+	DemoMode  = os.Getenv("DEMO_MODE") == "true"
+	UploadDir = envOr("UPLOAD_DIR", "/uploads")
 )
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
