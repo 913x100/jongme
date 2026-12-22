@@ -396,7 +396,7 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
       await Promise.all(booking1).then(() => {
         this.$emit("drawerVisible");
@@ -420,7 +420,7 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
       await Promise.all(booking2).then(() => {
         // console.log(res);
@@ -446,7 +446,7 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
       await Promise.all(booking3).then(() => {
         this.$emit("drawerVisible");

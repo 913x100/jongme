@@ -96,7 +96,8 @@ export default {
     this.formatTime();
     console.log(this.year, this.month, this.day);
 
-    this.getBooking(this.year, this.month, 0);
+    // The "Approved" tab (status 1) is open by default, so load approved bookings.
+    this.getBooking(this.year, this.month, 1);
   },
   methods: {
     showDrawer() {

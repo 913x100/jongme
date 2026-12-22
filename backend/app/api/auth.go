@@ -117,7 +117,6 @@ func (a *Auth) GenToken(ctx *fasthttp.RequestCtx) error {
 	})
 
 	tokenString, err := token.SignedString(config.TokenSecret)
-	fmt.Println(tokenString)
 	if err != nil {
 		return errs.NewHTTPError(nil, 500, "Internal server error: Login failed (c1108).")
 	}

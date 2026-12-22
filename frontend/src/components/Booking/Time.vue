@@ -351,9 +351,9 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
-      await Promise.all(booking1);
+      this.notifyBooked(await Promise.all(booking1));
 
       let booking2 = this.choose_slot2.map(async slot => {
         console.log("update 2");
@@ -373,24 +373,9 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
-      await Promise.all(booking2).then(res => {
-        console.log(res.data);
-        res.forEach(e => {
-          // console.log("rss", e.data);
-          // console.log(e);
-          api.booking
-            .sendSuccessMessage(e.data)
-            .then(res => {
-              // console.log("ussss");
-              console.log(res);
-            })
-            .catch(err => {
-              console.log(err);
-            });
-        });
-      });
+      this.notifyBooked(await Promise.all(booking2));
 
       let booking3 = this.choose_slot3.map(async slot => {
         console.log("update 3");
@@ -410,13 +395,16 @@ export default {
           phone: this.phone
         };
         console.log(book);
-        return await axios.post(`${config.apiUrl}/booking`, book);
+        return await axios.post(`${config.apiUrl}/booking/`, book);
       });
-      await Promise.all(booking3).then(res => {
-        console.log(res);
-        console.log("success");
-        // window.close();
-      });
+      this.notifyBooked(await Promise.all(booking3));
+    },
+    // Ask the bot to confirm each new booking in Messenger. This used to run only
+    // for slots on the middle day, so bookings on the other two days got no reply.
+    notifyBooked(responses) {
+      responses.forEach(res =>
+        api.booking.sendSuccessMessage(res.data).catch(err => console.log(err))
+      );
     }
   }
 };

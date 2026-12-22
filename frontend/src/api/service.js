@@ -44,7 +44,7 @@ export default {
   createService() {
     return new Promise((resolve, reject) => {
       axios
-        .post(`${config.apiUrl}/service`, {
+        .post(`${config.apiUrl}/service/`, {
           is_active: true,
           page_id: "110030743746925"
         })

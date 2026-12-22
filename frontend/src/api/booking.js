@@ -20,7 +20,7 @@ export default {
     return new Promise((resolve, reject) => {
       axios
         .get(
-          `${config.apiUrl}/booking/filter/?page_id=${page_id}&year=${year}&month=${month}&status=${status}`
+          `${config.apiUrl}/booking/filter?page_id=${page_id}&year=${year}&month=${month}&status=${status}`
         )
         .then(res => {
           resolve(res);

@@ -3,16 +3,17 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"jongme/app/config"
 	"jongme/app/errs"
 	"jongme/app/model"
-	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/valyala/fasthttp"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"gopkg.in/go-playground/validator.v10"
 )
 
 type ServiceBucket interface {
@@ -38,7 +39,7 @@ type updateServiceRequest struct {
 	PageID            string             `json:"page_id"`
 	IsActive          bool               `json:"is_active"`
 	Name              string             `json:"name"`
-	ImageUrl          string             `json:image_url"`
+	ImageUrl          string             `json:"image_url"`
 	UnitType          string             `json:"unit_type"`
 	UnitQuantity      int64              `json:"unit_quantity"`
 	MinimumTimeLength int64              `json:"minimum_time_length"`
@@ -260,26 +261,22 @@ func (s *ServiceAPI) GetServicesSlots(ctx *fasthttp.RequestCtx) error {
 	return nil
 }
 
+// UploadPhoto stores an uploaded service image and returns its URL as {"url": ...}.
 func (s *ServiceAPI) UploadPhoto(ctx *fasthttp.RequestCtx) {
+	ctx.SetContentType("application/json; charset=utf-8")
 	fh, err := ctx.FormFile("image")
-
 	if err != nil {
+		ctx.SetStatusCode(fasthttp.StatusBadRequest)
 		return
 	}
 
-	path := "/uploads/" + time.Now().Format("2006-01-02T15:04:05.999999-07:00") + fh.Filename
-
-	if err := fasthttp.SaveMultipartFile(fh, path); err != nil {
+	name := time.Now().Format("20060102T150405.000000") + "-" + filepath.Base(fh.Filename)
+	if err := fasthttp.SaveMultipartFile(fh, filepath.Join(config.UploadDir, name)); err != nil {
 		fmt.Println(err)
+		ctx.SetStatusCode(fasthttp.StatusInternalServerError)
 		return
 	}
 
-	file, err := os.OpenFile(path, os.O_RDWR, 0644)
-	if err != nil {
-		fmt.Println(err)
-	}
-	fmt.Println(file)
-	fmt.Println("path")
-
-	return
+	ctx.SetStatusCode(fasthttp.StatusCreated)
+	_ = json.NewEncoder(ctx).Encode(map[string]string{"url": "/api/uploads/" + name})
 }
