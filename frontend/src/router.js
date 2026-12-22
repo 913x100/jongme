@@ -47,6 +47,9 @@ export default new Router({
       path: "/select",
       component: () => import("@/pages/SelectPage")
     },
+    ...(config.demo.enabled
+      ? [{ path: "/demo/chat", component: () => import("@/pages/Demo/ChatSimulator") }]
+      : []),
     {
       path: "/booking/:page_id/:service_id/:user_id",
       component: () => import("@/pages/Booking/Facebook")

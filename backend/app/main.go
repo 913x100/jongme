@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"jongme/app/config"
 	"jongme/app/database"
+	"jongme/app/demo"
 	"jongme/app/routers"
 	"os"
 	"os/signal"
@@ -24,6 +25,13 @@ func main() {
 		panic(err)
 	}
 	defer db.Close()
+
+	if config.DemoMode {
+		if err := demo.Seed(db); err != nil {
+			panic(err)
+		}
+		fmt.Println("DEMO_MODE: Facebook calls are faked; demo page seeded")
+	}
 
 	r := routers.Create(db)
 

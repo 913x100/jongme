@@ -15,6 +15,10 @@
       </div>
       <!-- facebook button -->
       <button href="#" @click.prevent="fbConnect" class="button_fb">เข้าใช้งานผ่าน FACEBOOK</button>
+      <div v-if="demo" class="demo_note">
+        Demo mode: no Facebook account needed ·
+        <router-link to="/demo/chat">chat with the bot</router-link>
+      </div>
       <a-row class="content">
         <a-col :span="8">
           <img class="props" src="../assets/left_landing.png" />
@@ -56,6 +60,9 @@
 import { config } from "@/config";
 
 export default {
+  data() {
+    return { demo: config.demo.enabled };
+  },
   mounted() {
     // console.log(process.env.VUE_APP_URL);
   },
@@ -92,6 +99,10 @@ export default {
     },
 
     fbConnect() {
+      if (this.demo) {
+        this.$store.dispatch("auth/login", "demo").then(() => this.$router.push("/select"));
+        return;
+      }
       this.popupCenter(
         `https://www.facebook.com/v4.0/dialog/oauth?client_id=${config.fb.appId}&redirect_uri=${config.fb.redirectUri}`,
         "Continue with Facebook",
@@ -115,6 +126,12 @@ window.addEventListener(
 </script>
 
 <style scoped>
+.demo_note {
+  text-align: center;
+  font-size: 12px;
+  color: #888;
+  margin-top: 8px;
+}
 .prop2 {
   position: absolute;
   right: 0;

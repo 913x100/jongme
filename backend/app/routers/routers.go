@@ -6,18 +6,22 @@ import (
 	"jongme/app/api"
 	"jongme/app/config"
 	"jongme/app/database"
+	"jongme/app/demo"
 	"jongme/app/errs"
 	"jongme/app/fbbot"
 	"jongme/app/model"
+	"jongme/app/network"
 	"jongme/app/network/fasthttp_client"
 
 	// "jongme/app/utils"
+	"encoding/json"
 	"log"
+	"strconv"
 
 	"github.com/dgrijalva/jwt-go"
 	"github.com/fasthttp/router"
+	"github.com/go-playground/validator/v10"
 	"github.com/valyala/fasthttp"
-	"gopkg.in/go-playground/validator.v10"
 )
 
 type RequestHandler func(*fasthttp.RequestCtx) error
@@ -118,8 +122,12 @@ func basicAuth(h RequestHandler) RequestHandler {
 }
 
 func Create(db *database.Mongo) *router.Router {
-	client := &fasthttp.Client{MaxConnsPerHost: 2048}
-	fasthttpClient := &fasthttp_client.FastHTTPClient{client}
+	var fasthttpClient network.Client = &fasthttp_client.FastHTTPClient{Client: &fasthttp.Client{MaxConnsPerHost: 2048}}
+	var demoClient *demo.Client
+	if config.DemoMode {
+		demoClient = demo.NewClient()
+		fasthttpClient = demoClient
+	}
 
 	// bot := fbbot.New(fasthttpClient)
 
@@ -176,5 +184,25 @@ func Create(db *database.Mongo) *router.Router {
 	booking.PUT("/:id", rootHandler(bookingHandler.UpdateBookingByID))
 	booking.DELETE("/:id", rootHandler(bookingHandler.DeleteBookingByID))
 
+	sv.GET("/uploads/*filepath", fasthttp.FSHandler(config.UploadDir, 2))
+
+	if demoClient != nil {
+		sv.GET("/demo/messages", demoMessages(demoClient))
+	}
+
 	return r
+}
+
+// demoMessages serves the bot's outbox to the chat simulator:
+// GET /api/demo/messages?psid=<recipient>&after=<seq>
+func demoMessages(c *demo.Client) fasthttp.RequestHandler {
+	return func(ctx *fasthttp.RequestCtx) {
+		psid := string(ctx.QueryArgs().Peek("psid"))
+		if psid == "" {
+			psid = demo.CustomerPSID
+		}
+		after, _ := strconv.Atoi(string(ctx.QueryArgs().Peek("after")))
+		ctx.SetContentType("application/json; charset=utf-8")
+		_ = json.NewEncoder(ctx).Encode(c.Messages(psid, after))
+	}
 }
